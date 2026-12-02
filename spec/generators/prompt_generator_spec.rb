@@ -14,8 +14,11 @@ RSpec.describe ActionModelContext::Generators::PromptGenerator do
   it 'generates the prompt with its arguments' do
     run('Summarize', 'topic:required', 'tone')
     expect(read('app/mcp/prompts/summarize_prompt.rb')).to include(
-      'class SummarizePrompt < ApplicationPrompt', %(description 'Summarize'),
-      'argument :topic, required: true', "argument :tone\n", 'def call(topic:, tone: nil)',
+      'class SummarizePrompt < ApplicationPrompt',
+      %(description 'Summarize'),
+      'argument :topic, required: true',
+      "argument :tone\n",
+      'def call(topic:, tone: nil)',
       %(raise ActionModelContext::Error, 'SummarizePrompt is not implemented yet')
     )
   end

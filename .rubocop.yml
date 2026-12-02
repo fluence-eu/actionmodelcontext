@@ -45,7 +45,6 @@ Style/Lambda:
 
 Layout/ArgumentAlignment:
   Enabled: true
-  EnforcedStyle: with_fixed_indentation
 
 Layout/FirstHashElementIndentation:
   Enabled: true
@@ -56,11 +55,35 @@ Layout/EndAlignment:
 
 Layout/MultilineMethodCallIndentation:
   Enabled: true
-  EnforcedStyle: indented
 
 Layout/FirstArrayElementIndentation:
   Enabled: true
   EnforcedStyle: consistent
 
 Layout/DotPosition:
+  Enabled: true
+
+Layout/FirstMethodArgumentLineBreak:
+  Enabled: true
+  AllowMultilineFinalElement: true
+
+Layout/MultilineMethodCallBraceLayout:
+  Enabled: true
+
+Layout/FirstArgumentIndentation:
+  Enabled: true
+  EnforcedStyle: consistent
+
+Layout/ClosingParenthesisIndentation:
+  Enabled: true
+
+Layout/MultilineMethodArgumentLineBreaks:
+  Enabled: true
+  AllowMultilineFinalElement: true
+
+Layout/MultilineHashKeyLineBreaks:
+  Enabled: true
+  AllowMultilineFinalElement: true
+
+Layout/HashAlignment:
   Enabled: true

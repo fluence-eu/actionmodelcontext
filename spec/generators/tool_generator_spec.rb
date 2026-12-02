@@ -19,15 +19,20 @@ RSpec.describe ActionModelContext::Generators::ToolGenerator do
 
     it 'generates the tool' do
       expect(read('app/mcp/tools/find_user_tool.rb')).to include(
-        'class FindUserTool < ApplicationTool', %(description 'Find user'),
-        'argument :email, :string, required: true', 'argument :limit, :integer', 'def call(email:, limit: nil)'
+        'class FindUserTool < ApplicationTool',
+        %(description 'Find user'),
+        'argument :email, :string, required: true',
+        'argument :limit, :integer',
+        'def call(email:, limit: nil)'
       )
     end
 
     it 'generates an RSpec test calling the tool with placeholders' do
       expect(read('spec/mcp/tools/find_user_tool_spec.rb')).to include(
-        'RSpec.describe FindUserTool', 'include ActionModelContext::TestHelper',
-        %(call_tool(FindUserTool, email: 'example')), 'skip'
+        'RSpec.describe FindUserTool',
+        'include ActionModelContext::TestHelper',
+        %(call_tool(FindUserTool, email: 'example')),
+        'skip'
       )
     end
 
@@ -45,8 +50,10 @@ RSpec.describe ActionModelContext::Generators::ToolGenerator do
 
     it 'generates a Minitest test' do
       expect(read('test/mcp/tools/find_user_tool_test.rb')).to include(
-        'class FindUserToolTest < ActiveSupport::TestCase', 'include ActionModelContext::TestHelper',
-        %(call_tool(FindUserTool, email: 'example')), 'skip'
+        'class FindUserToolTest < ActiveSupport::TestCase',
+        'include ActionModelContext::TestHelper',
+        %(call_tool(FindUserTool, email: 'example')),
+        'skip'
       )
     end
 
@@ -62,8 +69,14 @@ RSpec.describe ActionModelContext::Generators::ToolGenerator do
   it 'maps every supported type' do
     run('Kitchen', 'a:text', 'b:float', 'c:decimal', 'd:number', 'e:boolean', 'f:array', 'g:object', 'h')
     expect(read('app/mcp/tools/kitchen_tool.rb')).to include(
-      'argument :a, :string', 'argument :b, :number', 'argument :c, :number', 'argument :d, :number',
-      'argument :e, :boolean', 'argument :f, :array', 'argument :g, :object', 'argument :h, :string',
+      'argument :a, :string',
+      'argument :b, :number',
+      'argument :c, :number',
+      'argument :d, :number',
+      'argument :e, :boolean',
+      'argument :f, :array',
+      'argument :g, :object',
+      'argument :h, :string',
       'def call(a: nil, b: nil, c: nil, d: nil, e: nil, f: nil, g: nil, h: nil)'
     )
   end
