@@ -7,9 +7,15 @@ module ActionModelContext
   # @api private
   module Generators
     TYPES = {
-      'string' => :string, 'text' => :string, 'integer' => :integer,
-      'float' => :number, 'decimal' => :number, 'number' => :number,
-      'boolean' => :boolean, 'array' => :array, 'object' => :object
+      'string' => :string,
+      'text' => :string,
+      'integer' => :integer,
+      'float' => :number,
+      'decimal' => :number,
+      'number' => :number,
+      'boolean' => :boolean,
+      'array' => :array,
+      'object' => :object
     }.freeze
     PLACEHOLDERS = { string: "'example'", integer: '1', number: '1.0', boolean: 'true', array: '[]', object: '{}' }.freeze
 

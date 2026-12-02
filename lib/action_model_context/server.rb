@@ -93,8 +93,10 @@ module ActionModelContext
     # @api private
     def verify_mcp_access_token
       authenticator = MCP::Server::OAuth::Authenticator.new(
-        token_verifier: mcp_oauth.verifier, required_scopes: mcp_oauth.scopes,
-        resource_metadata: mcp_oauth.metadata, resource_metadata_url: mcp_resource_metadata_url,
+        token_verifier: mcp_oauth.verifier,
+        required_scopes: mcp_oauth.scopes,
+        resource_metadata: mcp_oauth.metadata,
+        resource_metadata_url: mcp_resource_metadata_url,
       )
       request.env[MCP::Server::OAuth::ENV_KEY] = authenticator.authenticate(request.env)
     rescue MCP::Server::OAuth::Error => e
@@ -158,8 +160,12 @@ module ActionModelContext
       # ::1 and localhost. The structural options come last because stateless: false starts one session reaper
       # thread per request that nothing ever closes.
       MCP::Server::Transports::StreamableHTTPTransport.new(
-        server, dns_rebinding_protection: false, **mcp_transport_options,
-        stateless: true, enable_json_response: true, serve_subscriptions_listen: false,
+        server,
+        dns_rebinding_protection: false,
+        **mcp_transport_options,
+        stateless: true,
+        enable_json_response: true,
+        serve_subscriptions_listen: false,
       )
     end
   end

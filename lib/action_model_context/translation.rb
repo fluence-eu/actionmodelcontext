@@ -12,7 +12,7 @@ module ActionModelContext
     def self.lookup(kind, name, *path)
       return unless name
 
-      I18n.t(path.last, scope: [ :action_model_context, kind, name, *path[0...-1] ], default: nil)
+      I18n.t(path.last, scope: [:action_model_context, kind, name, *path[0...-1]], default: nil)
     end
 
     # Reads an argument's title or description: a plain string under `arguments.<argument>` is its description.

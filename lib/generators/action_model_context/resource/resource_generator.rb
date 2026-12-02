@@ -17,7 +17,7 @@ module ActionModelContext
       def create_resource_file = template('resource.rb', File.join('app/mcp/resources', class_path, "#{file_name}_resource.rb"))
 
       hook_for :test_framework, as: :mcp_resource do |generator|
-        invoke generator, [ remove_possible_suffix(name) ]
+        invoke generator, [remove_possible_suffix(name)]
       end
 
       private

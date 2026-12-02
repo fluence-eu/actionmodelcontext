@@ -6,7 +6,7 @@ RSpec.describe 'OAuth protected resource', type: :request do
     get '/.well-known/oauth-protected-resource'
     expect(response).to have_http_status(:ok)
     expect(response.parsed_body).to include(
-      'resource' => 'https://example.com/backend/app/mcp', 'authorization_servers' => [ 'https://auth.example.com' ], 'scopes_supported' => [ 'mcp:tools' ],
+      'resource' => 'https://example.com/backend/app/mcp', 'authorization_servers' => ['https://auth.example.com'], 'scopes_supported' => ['mcp:tools'],
     )
   end
 
@@ -64,12 +64,12 @@ RSpec.describe 'OAuth protected resource', type: :request do
     end
 
     it 'answers the SDK challenges, naming the document under the prefix of the request' do
-      challenges = [ nil, 'bad', 'narrow' ].map { |token| call_who_am_i(token).then { |response| [ response.status, response.headers['www-authenticate'] ] } }
+      challenges = [nil, 'bad', 'narrow'].map { |token| call_who_am_i(token).then { |response| [response.status, response.headers['www-authenticate']] } }
       expect(challenges).to match(
         [
-          [ 401, 'Bearer scope="mcp:tools", resource_metadata="https://example.com/backend/app/.well-known/oauth-protected-resource"' ],
-          [ 401, start_with('Bearer error="invalid_token"') & end_with('resource_metadata="https://example.com/backend/app/.well-known/oauth-protected-resource"') ],
-          [ 403, start_with('Bearer error="insufficient_scope"') ]
+          [401, 'Bearer scope="mcp:tools", resource_metadata="https://example.com/backend/app/.well-known/oauth-protected-resource"'],
+          [401, start_with('Bearer error="invalid_token"') & end_with('resource_metadata="https://example.com/backend/app/.well-known/oauth-protected-resource"')],
+          [403, start_with('Bearer error="insufficient_scope"')]
         ],
       )
     end

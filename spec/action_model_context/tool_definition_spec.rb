@@ -29,7 +29,7 @@ RSpec.describe ActionModelContext::Tool do
       tags: { type: 'array', items: { type: 'string' } },
       role: { type: 'string', enum: %w[admin member] },
     )
-    expect(schema[:inputSchema][:required]).to eq([ 'email' ])
+    expect(schema[:inputSchema][:required]).to eq(['email'])
   end
 
   it 'supports object properties' do
@@ -66,7 +66,7 @@ RSpec.describe ActionModelContext::Tool do
       {
         title: { type: 'string', description: 'Title' },
         due_on: { type: %w[string null], format: 'date' },
-        tasks: { type: 'array', items: { type: 'object', properties: { title: { type: 'string' } }, required: [ 'title' ] } }
+        tasks: { type: 'array', items: { type: 'object', properties: { title: { type: 'string' } }, required: ['title'] } }
       }
     end
 
@@ -74,11 +74,11 @@ RSpec.describe ActionModelContext::Tool do
 
     it 'declares the properties, the named ones required, a nested required kept' do
       schema = schema_from(properties, required: %i[title])
-      expect(schema[:required]).to eq([ 'title' ])
+      expect(schema[:required]).to eq(['title'])
       expect(schema[:properties]).to eq(
         title: { type: 'string', description: 'Title' },
         due_on: { type: %w[string null], format: 'date' },
-        tasks: { type: 'array', items: { type: 'object', properties: { title: { type: 'string' } }, required: [ 'title' ] } },
+        tasks: { type: 'array', items: { type: 'object', properties: { title: { type: 'string' } }, required: ['title'] } },
       )
     end
 
@@ -87,7 +87,7 @@ RSpec.describe ActionModelContext::Tool do
     end
 
     it 'refuses a property with its own required list, which argument cannot express' do
-      object = { task: { type: 'object', properties: { title: { type: 'string' } }, required: [ 'title' ] } }
+      object = { task: { type: 'object', properties: { title: { type: 'string' } }, required: ['title'] } }
       expect { Class.new(described_class).arguments_from(object) }.to raise_error(ArgumentError, /:task lists its own required/)
     end
 
@@ -106,7 +106,7 @@ RSpec.describe ActionModelContext::Tool do
   it 'does not leak child arguments to the parent' do
     parent = Class.new(described_class) { argument :a, :string }
     child = Class.new(parent) { argument :b, :string }
-    expect([ parent.argument_names, child.argument_names ]).to eq([ [ :a ], %i[a b] ])
+    expect([parent.argument_names, child.argument_names]).to eq([[:a], %i[a b]])
   end
 
   it 'emits annotations' do
@@ -139,7 +139,7 @@ RSpec.describe ActionModelContext::Tool do
   end
 
   it 'resolves I18n per call, not at class load' do
-    expect([ 'en', 'fr' ].map { |l| I18n.with_locale(l) { schema_of(refund)[:description] } }).to eq([ 'Refund an invoice', 'Rembourse une facture' ])
+    expect(['en', 'fr'].map { |l| I18n.with_locale(l) { schema_of(refund)[:description] } }).to eq(['Refund an invoice', 'Rembourse une facture'])
   end
 
   it 'omits a missing translation' do
@@ -163,18 +163,18 @@ RSpec.describe ActionModelContext::Tool do
   it 'does not inherit a declared tool_name' do
     parent = stub_const('ParentTool', Class.new(described_class) { tool_name 'x' })
     child = stub_const('ChildTool', Class.new(parent))
-    expect([ parent.tool_name, child.tool_name ]).to eq(%w[x child])
+    expect([parent.tool_name, child.tool_name]).to eq(%w[x child])
   end
 
   it 'does not inherit declared description or title' do
     parent = Class.new(described_class) { description 'Parent'; title 'Parent title' }
     child = Class.new(parent)
-    expect([ child.description, child.title ]).to eq([ nil, nil ])
+    expect([child.description, child.title]).to eq([nil, nil])
   end
 
   it 'is concrete once a subclass defines call' do
     base = Class.new(described_class)
-    expect([ described_class, base, Class.new(base) { def call = 'ok' } ].map(&:concrete?)).to eq([ false, false, true ])
+    expect([described_class, base, Class.new(base) { def call = 'ok' }].map(&:concrete?)).to eq([false, false, true])
   end
 
   it 'inherits annotations' do
