@@ -1,3 +1,4 @@
+# Omakase Ruby styling for Rails
 inherit_gem: { rubocop-rails-omakase: rubocop.yml }
 
 AllCops:
@@ -6,7 +7,22 @@ AllCops:
     - "vendor/**/*"
     - "lib/generators/**/templates/**/*"
 
+# Overwrite or add rules to create your own house style
+#
+# # Use `[a, [b, c]]` not `[ a, [ b, c ] ]`
+Layout/SpaceInsideArrayLiteralBrackets:
+  EnforcedStyle: no_space
+
 Style/StringLiterals:
   EnforcedStyle: single_quotes
   Include:
     - "**/*"
+
+Bundler/DuplicatedGem:
+  Enabled: true
+
+Bundler/DuplicatedGroup:
+  Enabled: true
+
+Bundler/OrderedGems:
+  Enabled: true
