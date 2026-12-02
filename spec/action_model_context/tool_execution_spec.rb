@@ -10,14 +10,14 @@ RSpec.describe ActionModelContext::Tool, 'execution' do
 
   def call(**args)
     server = MCP::Server.new(
-      tools: [ tool_class.to_mcp(context:) ],
+      tools: [tool_class.to_mcp(context:)],
       configuration: MCP::Configuration.new(exception_reporter: ->(e, _) { reported << e }),
     )
     server.handle({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: tool_class.tool_name, arguments: args } })
   end
 
   it 'returns text for a String' do
-    expect(call(message: 'hi', times: 2)[:result][:content]).to eq([ { type: 'text', text: 'hihi' } ])
+    expect(call(message: 'hi', times: 2)[:result][:content]).to eq([{ type: 'text', text: 'hihi' }])
   end
 
   it 'ignores arguments outside the schema' do
@@ -31,7 +31,7 @@ RSpec.describe ActionModelContext::Tool, 'execution' do
   context 'with a null: true argument' do
     let(:tool_class) { stub_const('DueTool', Class.new(described_class) { argument :due_on, :string, null: true; def call(due_on: 'none') = due_on.inspect }) }
 
-    it('accepts null') { expect(call(due_on: nil)[:result]).to include(isError: false, content: [ { type: 'text', text: 'nil' } ]) }
+    it('accepts null') { expect(call(due_on: nil)[:result]).to include(isError: false, content: [{ type: 'text', text: 'nil' }]) }
   end
 
   context 'when a base overrides invoke' do
@@ -48,10 +48,10 @@ RSpec.describe ActionModelContext::Tool, 'execution' do
       stub_const('ShoutTool', Class.new(base) { argument :message, :string; def call(message:) = message })
     end
 
-    it('transforms the value of call') { expect(call(message: 'hi')[:result][:content]).to eq([ { type: 'text', text: 'HI' } ]) }
+    it('transforms the value of call') { expect(call(message: 'hi')[:result][:content]).to eq([{ type: 'text', text: 'HI' }]) }
 
     it 'sees the arguments outside the schema, under rescue_from' do
-      expect(call(message: 'hi', secret: 1)[:result]).to include(isError: true, content: [ { type: 'text', text: 'secret is refused' } ])
+      expect(call(message: 'hi', secret: 1)[:result]).to include(isError: true, content: [{ type: 'text', text: 'secret is refused' }])
     end
   end
 
@@ -65,20 +65,20 @@ RSpec.describe ActionModelContext::Tool, 'execution' do
   end
 
   context 'with an Array result' do
-    let(:tool_class) { stub_const('ListTool', Class.new(described_class) { def call = [ 1, 2 ] }) }
+    let(:tool_class) { stub_const('ListTool', Class.new(described_class) { def call = [1, 2] }) }
 
     it 'returns JSON text only' do
       expect(result).not_to have_key(:structuredContent)
-      expect(result[:content]).to eq([ { type: 'text', text: '[1,2]' } ])
+      expect(result[:content]).to eq([{ type: 'text', text: '[1,2]' }])
     end
   end
 
   context 'with a Response result' do
     let(:tool_class) do
-      stub_const('RawTool', Class.new(described_class) { def call = MCP::Tool::Response.new([ { type: 'text', text: 'raw' } ]) })
+      stub_const('RawTool', Class.new(described_class) { def call = MCP::Tool::Response.new([{ type: 'text', text: 'raw' }]) })
     end
 
-    it('passes it through') { expect(result[:content]).to eq([ { type: 'text', text: 'raw' } ]) }
+    it('passes it through') { expect(result[:content]).to eq([{ type: 'text', text: 'raw' }]) }
   end
 
   context 'when rescue_from maps to ActionModelContext::Error' do
@@ -86,7 +86,7 @@ RSpec.describe ActionModelContext::Tool, 'execution' do
     let(:context) { {} }
 
     it 'returns isError with the message' do
-      expect(result).to include(isError: true, content: [ { type: 'text', text: 'Unknown user' } ])
+      expect(result).to include(isError: true, content: [{ type: 'text', text: 'Unknown user' }])
     end
   end
 
@@ -98,7 +98,7 @@ RSpec.describe ActionModelContext::Tool, 'execution' do
       end)
     end
 
-    it("converts its value like call's") { expect(result).to include(isError: false, content: [ { type: 'text', text: 'Anonymous' } ]) }
+    it("converts its value like call's") { expect(result).to include(isError: false, content: [{ type: 'text', text: 'Anonymous' }]) }
   end
 
   context 'when only the cause has a rescue_from handler' do
@@ -113,7 +113,7 @@ RSpec.describe ActionModelContext::Tool, 'execution' do
       end)
     end
 
-    it('hands the cause to that handler') { expect(result).to include(content: [ { type: 'text', text: 'Rescued missing' } ]) }
+    it('hands the cause to that handler') { expect(result).to include(content: [{ type: 'text', text: 'Rescued missing' }]) }
   end
 
   context 'when call raises ActionModelContext::Error directly' do
@@ -122,7 +122,7 @@ RSpec.describe ActionModelContext::Tool, 'execution' do
     end
 
     it 'returns isError with the message' do
-      expect(result).to include(isError: true, content: [ { type: 'text', text: 'Denied' } ])
+      expect(result).to include(isError: true, content: [{ type: 'text', text: 'Denied' }])
     end
   end
 

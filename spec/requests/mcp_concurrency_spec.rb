@@ -19,7 +19,7 @@ RSpec.describe 'MCP endpoint under concurrent requests' do
       Thread.new do
         user = "u#{i}"
         locale = i.even? ? 'fr' : 'en'
-        Array.new(10) { [ user, locale, call_who_am_i(user), refund_description(locale) ] }
+        Array.new(10) { [user, locale, call_who_am_i(user), refund_description(locale)] }
       end
     end
     # `value` re-raises the first failed thread at once; without this join its 3 still-running siblings hung the suite at exit.

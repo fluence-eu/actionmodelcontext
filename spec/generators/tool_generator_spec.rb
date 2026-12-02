@@ -8,7 +8,7 @@ RSpec.describe ActionModelContext::Generators::ToolGenerator do
 
   after { FileUtils.remove_entry(destination) }
 
-  def run(*args) = described_class.start([ *args, "--test-framework=#{framework}" ], destination_root: destination, debug: true)
+  def run(*args) = described_class.start([*args, "--test-framework=#{framework}"], destination_root: destination, debug: true)
 
   def read(path) = File.read(File.join(destination, path))
 

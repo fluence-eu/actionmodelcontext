@@ -5,8 +5,8 @@ RSpec.describe ActionModelContext::Resource do
 
   after { I18n.backend.reload! }
 
-  let(:statics) { [ ReadmeResource ] }
-  let(:templates) { [ UserResource ] }
+  let(:statics) { [ReadmeResource] }
+  let(:templates) { [UserResource] }
   let(:server) do
     MCP::Server.new(
       resources: statics.reject(&:template?).map { |r| r.to_mcp(context:) },
@@ -20,17 +20,17 @@ RSpec.describe ActionModelContext::Resource do
   def read(uri, **extra) = rpc('resources/read', { uri:, **extra })
 
   it('derives the name') { expect(ReadmeResource.resource_name).to eq('readme') }
-  it('detects templates') { expect([ ReadmeResource.template?, UserResource.template? ]).to eq([ false, true ]) }
+  it('detects templates') { expect([ReadmeResource.template?, UserResource.template?]).to eq([false, true]) }
   it('lists a static resource') { expect(list[:resources]).to include(hash_including(uri: 'app://readme', name: 'readme')) }
   it('lists a template') { expect(listed_templates[:resourceTemplates]).to include(hash_including(uriTemplate: 'users://{id}')) }
 
   it 'reads a String as text/plain' do
-    expect(read('app://readme')[:result][:contents]).to eq([ { uri: 'app://readme', mimeType: 'text/plain', text: 'Hello' } ])
+    expect(read('app://readme')[:result][:contents]).to eq([{ uri: 'app://readme', mimeType: 'text/plain', text: 'Hello' }])
   end
 
   it 'reads a template with its params, the context and the concrete URI' do
     expect(read('users://42')[:result][:contents]).to eq(
-      [ { uri: 'users://42', mimeType: 'application/json', text: { id: '42', viewer: 'ada' }.to_json } ],
+      [{ uri: 'users://42', mimeType: 'application/json', text: { id: '42', viewer: 'ada' }.to_json }],
     )
   end
 
@@ -50,14 +50,14 @@ RSpec.describe ActionModelContext::Resource do
   it 'inherits mime_type but not uri' do
     parent = Class.new(described_class) { uri 'app://parent'; mime_type 'text/markdown' }
     child = Class.new(parent)
-    expect([ child.mime_type, child.uri, Class.new(described_class).mime_type ]).to eq([ 'text/markdown', nil, nil ])
+    expect([child.mime_type, child.uri, Class.new(described_class).mime_type]).to eq(['text/markdown', nil, nil])
   end
 
   it 'is concrete only with its own uri and a read' do
     with_uri = Class.new(described_class) { uri 'app://x' }
     with_read = Class.new(described_class) { def read = 'x' }
     both = Class.new(with_read) { uri 'app://x' }
-    expect([ with_uri, with_read, both, Class.new(both) ].map(&:concrete?)).to eq([ false, false, true, false ])
+    expect([with_uri, with_read, both, Class.new(both)].map(&:concrete?)).to eq([false, false, true, false])
   end
 
   it 'rejects other return types' do
@@ -72,17 +72,17 @@ RSpec.describe ActionModelContext::Resource do
     let(:seen) { [] }
     let(:statics) do
       captured = seen
-      [ stub_const('SeenResource', Class.new(described_class) do
+      [stub_const('SeenResource', Class.new(described_class) do
         uri 'app://seen'
         define_method(:read) { captured << context && 'ok' }
-      end) ]
+      end)]
     end
     let(:templates) do
       captured = seen
-      [ stub_const('SeenTemplateResource', Class.new(described_class) do
+      [stub_const('SeenTemplateResource', Class.new(described_class) do
         uri 'seen://{id}'
         define_method(:read) { |id:| captured << context && id }
-      end) ]
+      end)]
     end
 
     it 'gives a static resource the exact context object, not the SDK copy' do

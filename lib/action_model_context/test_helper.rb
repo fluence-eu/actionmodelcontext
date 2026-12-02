@@ -42,7 +42,7 @@ module ActionModelContext
     def call_tool(tool_class, context: {}, **arguments)
       raised = []
       server = MCP::Server.new(
-        tools: [ tool_class.to_mcp(context:) ],
+        tools: [tool_class.to_mcp(context:)],
         configuration: MCP::Configuration.new(exception_reporter: ->(exception, _) { raised << exception }),
       )
       response = server.handle(
