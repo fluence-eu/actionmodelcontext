@@ -26,3 +26,41 @@ Bundler/DuplicatedGroup:
 
 Bundler/OrderedGems:
   Enabled: true
+
+Style/UnlessLogicalOperators:
+  Enabled: true
+  EnforcedStyle: forbid_logical_operators
+
+Style/CommandLiteral:
+  Enabled: true
+  EnforcedStyle: percent_x
+
+Style/PercentLiteralDelimiters:
+  PreferredDelimiters:
+    '%x': '{}'
+
+Style/Lambda:
+  Enabled: true
+  EnforcedStyle: literal
+
+Layout/ArgumentAlignment:
+  Enabled: true
+  EnforcedStyle: with_fixed_indentation
+
+Layout/FirstHashElementIndentation:
+  Enabled: true
+  EnforcedStyle: consistent
+
+Layout/EndAlignment:
+  EnforcedStyleAlignWith: start_of_line
+
+Layout/MultilineMethodCallIndentation:
+  Enabled: true
+  EnforcedStyle: indented
+
+Layout/FirstArrayElementIndentation:
+  Enabled: true
+  EnforcedStyle: consistent
+
+Layout/DotPosition:
+  Enabled: true

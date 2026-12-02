@@ -34,7 +34,7 @@ RSpec.describe ActionModelContext::Generators::ToolGenerator do
     it 'produces valid Ruby' do
       files = Dir.glob(File.join(destination, '**/*.rb'))
       expect(files).not_to be_empty
-      files.each { |file| expect(`#{RbConfig.ruby} -c #{file}`).to include('Syntax OK') }
+      files.each { |file| expect(%x{#{RbConfig.ruby} -c #{file}}).to include('Syntax OK') }
     end
   end
 
@@ -55,7 +55,7 @@ RSpec.describe ActionModelContext::Generators::ToolGenerator do
     end
 
     it 'produces valid Ruby' do
-      expect(`#{RbConfig.ruby} -c #{File.join(destination, 'test/mcp/tools/find_user_tool_test.rb')}`).to include('Syntax OK')
+      expect(%x{#{RbConfig.ruby} -c #{File.join(destination, 'test/mcp/tools/find_user_tool_test.rb')}}).to include('Syntax OK')
     end
   end
 
