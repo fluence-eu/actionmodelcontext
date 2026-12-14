@@ -104,7 +104,7 @@ module ActionModelContext
     # @api private
     def to_result(result)
       messages = case result
-      when String then [ message('user', result) ]
+      when String then [message('user', result)]
       when Array then result.map { |item| message(item.fetch(:role), item.fetch(:content)) }
       else raise TypeError, "#{self.class.name}#call or its rescue_from handler must return a String or Array, got #{result.class}"
       end

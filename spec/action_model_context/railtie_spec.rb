@@ -14,15 +14,15 @@ RSpec.describe ActionModelContext::Railtie do
 
   it 'builds the document and serves it' do
     oauth.resource = 'https://example.com/mcp'
-    oauth.authorization_servers = [ 'https://auth.example.com' ]
+    oauth.authorization_servers = ['https://auth.example.com']
     run_oauth_initializer
-    expect(middlewares).to eq([ [ ActionModelContext::ProtectedResourceMetadataMiddleware, oauth.metadata ] ])
+    expect(middlewares).to eq([[ActionModelContext::ProtectedResourceMetadataMiddleware, oauth.metadata]])
     expect(oauth.metadata.resource).to eq('https://example.com/mcp')
   end
 
   it 'puts the optional RFC 9728 fields in the document' do
     oauth.resource = 'https://example.com/mcp'
-    oauth.authorization_servers = [ 'https://auth.example.com' ]
+    oauth.authorization_servers = ['https://auth.example.com']
     oauth.resource_name = 'Example'
     oauth.resource_documentation = 'https://example.com/docs'
     oauth.extra = { resource_policy_uri: 'https://example.com/policy' }
@@ -34,7 +34,7 @@ RSpec.describe ActionModelContext::Railtie do
 
   it 'publishes nothing without a resource' do
     run_oauth_initializer
-    expect([ oauth.metadata, middlewares ]).to eq([ nil, [] ])
+    expect([oauth.metadata, middlewares]).to eq([nil, []])
   end
 
   it 'refuses a token_verifier without a resource, which would leave the endpoint open' do

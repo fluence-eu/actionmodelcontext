@@ -3,8 +3,8 @@ require_relative 'lib/action_model_context/version'
 Gem::Specification.new do |spec|
   spec.name = 'actionmodelcontext'
   spec.version = ActionModelContext::VERSION
-  spec.authors = [ 'Jonathan PHILIPPE' ]
-  spec.email = [ 'jphilippe@fluence.eu' ]
+  spec.authors = ['Jonathan PHILIPPE']
+  spec.email = ['jphilippe@fluence.eu']
 
   spec.summary = 'Rails-flavoured MCP server on top of the official mcp SDK'
   spec.description = 'Tools, resources and prompts as plain Ruby classes under app/mcp, discovered by Zeitwerk and served by a controller concern over the Streamable HTTP transport, with I18n, rescue_from, OAuth, generators and a test helper.'
@@ -19,7 +19,7 @@ Gem::Specification.new do |spec|
   spec.metadata['rubygems_mfa_required'] = 'true'
 
   spec.files = Dir['lib/**/*', 'LICENSE.txt', 'README.md']
-  spec.require_paths = [ 'lib' ]
+  spec.require_paths = ['lib']
 
   spec.add_dependency 'mcp', '~> 1.8'
   spec.add_dependency 'railties', '>= 7.2'

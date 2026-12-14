@@ -130,7 +130,7 @@ module ActionModelContext
       # @return [Hash]
       # @api private
       def input_schema
-        properties = arguments.to_h { |name, spec| [ name, property_schema(name, spec) ] }
+        properties = arguments.to_h { |name, spec| [name, property_schema(name, spec)] }
         required = arguments.select { |_, spec| spec[:required] }.keys.map(&:to_s)
         { type: 'object', properties:, required: }.compact_blank
       end
@@ -142,7 +142,7 @@ module ActionModelContext
       # @return [Hash]
       # @api private
       def property_schema(name, spec)
-        type = spec[:null] ? [ spec[:type].to_s, 'null' ] : spec[:type].to_s
+        type = spec[:null] ? [spec[:type].to_s, 'null'] : spec[:type].to_s
         keywords = spec.except(*ARGUMENT_OPTIONS).transform_keys { |key| key.to_s.camelize(:lower).to_sym }
         description = keywords[:description] || Translation.argument(i18n_kind, tool_name, name, :description)
         { **keywords, type:, description: }.compact
@@ -164,7 +164,7 @@ module ActionModelContext
     def call_mcp(arguments)
       to_response(with_rescue { invoke(arguments) })
     rescue Error => e
-      MCP::Tool::Response.new([ { type: 'text', text: e.message } ], error: true)
+      MCP::Tool::Response.new([{ type: 'text', text: e.message }], error: true)
     end
 
     private
@@ -186,9 +186,9 @@ module ActionModelContext
     def to_response(result)
       case result
       when MCP::Tool::Response then result
-      when String then MCP::Tool::Response.new([ { type: 'text', text: result } ])
-      when Hash then MCP::Tool::Response.new([ { type: 'text', text: result.to_json } ], structured_content: result)
-      when Array then MCP::Tool::Response.new([ { type: 'text', text: result.to_json } ])
+      when String then MCP::Tool::Response.new([{ type: 'text', text: result }])
+      when Hash then MCP::Tool::Response.new([{ type: 'text', text: result.to_json }], structured_content: result)
+      when Array then MCP::Tool::Response.new([{ type: 'text', text: result.to_json }])
       else raise TypeError, "#{self.class.name}#call or its rescue_from handler must return a String, Hash, Array or MCP::Tool::Response, got #{result.class}"
       end
     end

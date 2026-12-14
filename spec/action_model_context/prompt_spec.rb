@@ -5,7 +5,7 @@ RSpec.describe ActionModelContext::Prompt do
 
   after { I18n.backend.reload! }
 
-  let(:prompts) { [ SummarizePrompt ] }
+  let(:prompts) { [SummarizePrompt] }
   let(:server) { MCP::Server.new(prompts: prompts.map { |p| p.to_mcp(context:) }) }
 
   def rpc(method, params = {}) = server.handle({ jsonrpc: '2.0', id: 1, method:, params: })
@@ -15,28 +15,28 @@ RSpec.describe ActionModelContext::Prompt do
   def prompt_class(name, &body) = stub_const(name, Class.new(described_class, &body))
 
   it('derives the name') { expect(SummarizePrompt.prompt_name).to eq('summarize') }
-  it('lists arguments') { expect(list[:prompts].first[:arguments]).to eq([ { name: 'topic', required: true } ]) }
+  it('lists arguments') { expect(list[:prompts].first[:arguments]).to eq([{ name: 'topic', required: true }]) }
 
   it 'turns a String into one user message' do
     expect(get('summarize', topic: 'Rails')[:result][:messages]).to eq(
-      [ { role: 'user', content: { type: 'text', text: 'Summarize Rails in three points' } } ],
+      [{ role: 'user', content: { type: 'text', text: 'Summarize Rails in three points' } }],
     )
   end
 
   context 'with a prompt returning an Array' do
-    let(:prompts) { [ prompt_class('ChatPrompt') { def call = [ { role: 'assistant', content: 'ok' } ] } ] }
+    let(:prompts) { [prompt_class('ChatPrompt') { def call = [{ role: 'assistant', content: 'ok' }] }] }
 
     it 'turns it into messages' do
-      expect(get('chat')[:result][:messages]).to eq([ { role: 'assistant', content: { type: 'text', text: 'ok' } } ])
+      expect(get('chat')[:result][:messages]).to eq([{ role: 'assistant', content: { type: 'text', text: 'ok' } }])
     end
   end
 
   context 'with a prompt raising ActionModelContext::Error' do
     let(:prompts) do
-      [ prompt_class('StrictPrompt') do
+      [prompt_class('StrictPrompt') do
         argument :topic
         def call(topic: nil) = raise(ActionModelContext::Error, 'Bad topic')
-      end ]
+      end]
     end
 
     it 'surfaces it as a JSON-RPC error with its message' do
@@ -46,7 +46,7 @@ RSpec.describe ActionModelContext::Prompt do
 
   context 'with a prompt returning a malformed Array' do
     let(:reported) { [] }
-    let(:prompts) { [ prompt_class('MalformedPrompt') { def call = [ { 'role' => 'user', 'content' => 'x' } ] } ] }
+    let(:prompts) { [prompt_class('MalformedPrompt') { def call = [{ 'role' => 'user', 'content' => 'x' }] }] }
     let(:server) do
       sink = reported
       MCP::Server.new(
@@ -68,7 +68,7 @@ RSpec.describe ActionModelContext::Prompt do
 
   it 'is concrete once a subclass defines call' do
     base = Class.new(described_class)
-    expect([ described_class, base, Class.new(base) { def call = 'ok' } ].map(&:concrete?)).to eq([ false, false, true ])
+    expect([described_class, base, Class.new(base) { def call = 'ok' }].map(&:concrete?)).to eq([false, false, true])
   end
 
   it 'passes only declared arguments' do
@@ -82,25 +82,25 @@ RSpec.describe ActionModelContext::Prompt do
 
   it 'takes argument descriptions from I18n' do
     I18n.backend.store_translations(:en, action_model_context: { prompts: { summarize: { arguments: { topic: 'What to cover' } } } })
-    expect(list[:prompts].first[:arguments]).to eq([ { name: 'topic', description: 'What to cover', required: true } ])
+    expect(list[:prompts].first[:arguments]).to eq([{ name: 'topic', description: 'What to cover', required: true }])
   end
 
   it 'takes argument titles and descriptions from I18n written as a hash' do
     I18n.backend.store_translations(:en, action_model_context: { prompts: { summarize: { arguments: { topic: { title: 'Topic', description: 'What to cover' } } } } })
-    expect(list[:prompts].first[:arguments]).to eq([ { name: 'topic', title: 'Topic', description: 'What to cover', required: true } ])
+    expect(list[:prompts].first[:arguments]).to eq([{ name: 'topic', title: 'Topic', description: 'What to cover', required: true }])
   end
 
   context 'with a declared argument title' do
     let(:prompts) do
-      [ prompt_class('ReplyPrompt') do
+      [prompt_class('ReplyPrompt') do
         argument :tone, title: 'Tone'
         def call(tone: nil) = tone.to_s
-      end ]
+      end]
     end
 
     it 'prefers it over I18n' do
       I18n.backend.store_translations(:en, action_model_context: { prompts: { reply: { arguments: { tone: { title: 'Ignored', description: 'Writing tone' } } } } })
-      expect(list[:prompts].first[:arguments]).to eq([ { name: 'tone', title: 'Tone', description: 'Writing tone', required: false } ])
+      expect(list[:prompts].first[:arguments]).to eq([{ name: 'tone', title: 'Tone', description: 'Writing tone', required: false }])
     end
   end
 
@@ -129,7 +129,7 @@ RSpec.describe ActionModelContext::Prompt do
     let(:seen) { [] }
     let(:prompts) do
       captured = seen
-      [ prompt_class('SeenPrompt') { define_method(:call) { captured << context && 'ok' } } ]
+      [prompt_class('SeenPrompt') { define_method(:call) { captured << context && 'ok' } }]
     end
 
     it 'gives the prompt the exact context object, not the SDK copy' do

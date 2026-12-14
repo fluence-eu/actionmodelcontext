@@ -4,7 +4,7 @@ require 'undercover/simplecov_formatter'
 SimpleCov.start do
   minimum_coverage 95
   coverage(:line) { minimum 70, per: :file }
-  formatter SimpleCov::Formatter::MultiFormatter.new([ SimpleCov::Formatter::HTMLFormatter, SimpleCov::Formatter::Undercover ])
+  formatter SimpleCov::Formatter::MultiFormatter.new([SimpleCov::Formatter::HTMLFormatter, SimpleCov::Formatter::Undercover])
 end
 
 RSpec.configure do |config|

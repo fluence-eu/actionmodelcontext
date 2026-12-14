@@ -27,9 +27,9 @@ RSpec.describe 'MCP endpoint', type: :request do
     it('localizes descriptions per request') { expect(description_of('billing_refund', 'Accept-Language' => 'fr')).to eq('Rembourse une facture') }
 
     it 'serves resources, resource templates and prompts' do
-      expect(rpc('resources/list')[:result][:resources].pluck(:uri)).to eq([ 'app://readme' ])
-      expect(rpc('resources/templates/list')[:result][:resourceTemplates].pluck(:uriTemplate)).to eq([ 'users://{id}' ])
-      expect(rpc('prompts/list')[:result][:prompts].pluck(:name)).to eq([ 'summarize' ])
+      expect(rpc('resources/list')[:result][:resources].pluck(:uri)).to eq(['app://readme'])
+      expect(rpc('resources/templates/list')[:result][:resourceTemplates].pluck(:uriTemplate)).to eq(['users://{id}'])
+      expect(rpc('prompts/list')[:result][:prompts].pluck(:name)).to eq(['summarize'])
     end
 
     it 'passes mcp_context to resources' do
@@ -49,7 +49,7 @@ RSpec.describe 'MCP endpoint', type: :request do
     it('names the server after the app') { expect(initialize_result[:serverInfo]).to include(name: 'dummy') }
 
     context 'with a Rails.error subscriber' do
-      let(:subscriber) { Struct.new(:reports) { def report(error, **options) = reports << [ error, options ] }.new([]) }
+      let(:subscriber) { Struct.new(:reports) { def report(error, **options) = reports << [error, options] }.new([]) }
 
       before { Rails.error.subscribe(subscriber) }
       after { Rails.error.unsubscribe(subscriber) }
@@ -59,7 +59,7 @@ RSpec.describe 'MCP endpoint', type: :request do
         call_tool('missing')
         post_json('{')
         context = hash_including(mcp_method: 'tools/call', mcp_name: 'failing')
-        expect(subscriber.reports).to contain_exactly([ an_instance_of(RuntimeError), hash_including(handled: true, severity: :error, source: 'actionmodelcontext', context:) ])
+        expect(subscriber.reports).to contain_exactly([an_instance_of(RuntimeError), hash_including(handled: true, severity: :error, source: 'actionmodelcontext', context:)])
       end
 
       it 'names a request handed over parsed, as the 2026-07-28 lifecycle does' do
@@ -79,7 +79,7 @@ RSpec.describe 'MCP endpoint', type: :request do
           rpc('prompts/get', { name: 'broken', arguments: {} })
           rpc('resources/read', { uri: 'app://broken' })
           expect(subscriber.reports.map { |_, options| options[:context] }).to match(
-            [ hash_including(mcp_method: 'prompts/get', mcp_name: 'broken'), hash_including(mcp_method: 'resources/read', mcp_name: 'app://broken') ],
+            [hash_including(mcp_method: 'prompts/get', mcp_name: 'broken'), hash_including(mcp_method: 'resources/read', mcp_name: 'app://broken')],
           )
         end
       end
@@ -89,7 +89,7 @@ RSpec.describe 'MCP endpoint', type: :request do
           private def mcp_transport_options = { token_verifier: Class.new { def verify(_token) = raise('JWKS unreachable') }.new }
         end)
         expect(mock_post(controller.action(:create), 'tools/list', {}, 'HTTP_AUTHORIZATION' => 'Bearer t').status).to eq(500)
-        expect(subscriber.reports).to contain_exactly([ have_attributes(message: 'JWKS unreachable'), anything ])
+        expect(subscriber.reports).to contain_exactly([have_attributes(message: 'JWKS unreachable'), anything])
       end
 
       it 'skips OAuth errors' do
@@ -106,26 +106,26 @@ RSpec.describe 'MCP endpoint', type: :request do
       it 'lists the concrete subclass of a tool base, not the base' do
         stub_const('Admin::BaseTool', Class.new(ApplicationTool) { rescue_from(KeyError) { raise ActionModelContext::Error, 'Missing' } })
         stub_const('Admin::PingTool', Class.new(Admin::BaseTool) { def call = 'pong' })
-        expect(tool_names & %w[admin_base admin_ping]).to eq([ 'admin_ping' ])
+        expect(tool_names & %w[admin_base admin_ping]).to eq(['admin_ping'])
       end
 
       it 'keeps every list working next to a resource base without uri' do
         stub_const('JsonResource', Class.new(ApplicationResource) { mime_type 'application/json' })
         expect(tool_names).to include('echo')
-        expect(rpc('resources/list')[:result][:resources].pluck(:uri)).to eq([ 'app://readme' ])
-        expect(rpc('resources/templates/list')[:result][:resourceTemplates].pluck(:uriTemplate)).to eq([ 'users://{id}' ])
+        expect(rpc('resources/list')[:result][:resources].pluck(:uri)).to eq(['app://readme'])
+        expect(rpc('resources/templates/list')[:result][:resourceTemplates].pluck(:uriTemplate)).to eq(['users://{id}'])
       end
 
       it 'lists no prompt base' do
         stub_const('Admin::BasePrompt', Class.new(ApplicationPrompt) { rescue_from(KeyError) { raise ActionModelContext::Error, 'Missing' } })
-        expect(rpc('prompts/list')[:result][:prompts].pluck(:name)).to eq([ 'summarize' ])
+        expect(rpc('prompts/list')[:result][:prompts].pluck(:name)).to eq(['summarize'])
       end
 
       it 'answers a JSON-RPC error result for a tool that is not implemented yet' do
         stub_const('DraftTool', Class.new(ApplicationTool) { def call = raise(ActionModelContext::Error, 'DraftTool is not implemented yet') })
         result = call_tool('draft')
         expect(response.media_type).to eq('application/json')
-        expect(result).to include(isError: true, content: [ { type: 'text', text: 'DraftTool is not implemented yet' } ])
+        expect(result).to include(isError: true, content: [{ type: 'text', text: 'DraftTool is not implemented yet' }])
       end
     end
   end
@@ -179,7 +179,7 @@ RSpec.describe 'MCP endpoint', type: :request do
     initialized = mock_post(controller.action(:create), 'initialize', handshake)
     listed = mock_post(controller.action(:create), 'tools/list', {})
     expect(initialized.headers).not_to have_key('mcp-session-id')
-    expect([ listed.status, listed.content_type ]).to eq([ 200, 'application/json' ])
+    expect([listed.status, listed.content_type]).to eq([200, 'application/json'])
     expect(Thread.list.size).to eq(threads)
   end
 

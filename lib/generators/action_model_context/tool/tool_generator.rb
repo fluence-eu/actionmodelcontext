@@ -17,7 +17,7 @@ module ActionModelContext
       def create_tool_file = template('tool.rb', File.join('app/mcp/tools', class_path, "#{file_name}_tool.rb"))
 
       hook_for :test_framework, as: :mcp_tool do |generator|
-        invoke generator, [ remove_possible_suffix(name), *specs ]
+        invoke generator, [remove_possible_suffix(name), *specs]
       end
 
       private

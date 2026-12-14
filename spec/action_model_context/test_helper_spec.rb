@@ -12,7 +12,7 @@ RSpec.describe ActionModelContext::TestHelper do
   it('flags schema violations') { expect(call_tool(EchoTool, message: 'hi', times: 'x').error?).to be(true) }
   it('flags ActionModelContext::Error with its message') do
     result = call_tool(WhoAmITool)
-    expect([ result.error?, result.text ]).to eq([ true, 'Unknown user' ])
+    expect([result.error?, result.text]).to eq([true, 'Unknown user'])
   end
   it('re-raises the original exception') { expect { call_tool(FailingTool) }.to raise_error(RuntimeError, 'secret internals') }
   it('keeps the original backtrace') do

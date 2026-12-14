@@ -7,14 +7,16 @@ RSpec.describe ActionModelContext::Generators::ResourceGenerator do
 
   after { FileUtils.remove_entry(destination) }
 
-  def run(*args, framework: 'rspec') = described_class.start([ *args, "--test-framework=#{framework}" ], destination_root: destination, debug: true)
+  def run(*args, framework: 'rspec') = described_class.start([*args, "--test-framework=#{framework}"], destination_root: destination, debug: true)
 
   def read(path) = File.read(File.join(destination, path))
 
   it 'derives read params from the URI template' do
     run('User', '--uri', 'users://{id}')
     expect(read('app/mcp/resources/user_resource.rb')).to include(
-      'class UserResource < ApplicationResource', %(uri 'users://{id}'), 'def read(id:)',
+      'class UserResource < ApplicationResource',
+      %(uri 'users://{id}'),
+      'def read(id:)',
       %(raise ActionModelContext::Error, 'UserResource is not implemented yet')
     )
   end
@@ -52,6 +54,6 @@ RSpec.describe ActionModelContext::Generators::ResourceGenerator do
     run('User', '--uri', 'users://{id}', framework: 'test_unit')
     files = Dir.glob(File.join(destination, '**/*.rb'))
     expect(files.size).to eq(3)
-    files.each { |file| expect(`#{RbConfig.ruby} -c #{file}`).to include('Syntax OK') }
+    files.each { |file| expect(%x{#{RbConfig.ruby} -c #{file}}).to include('Syntax OK') }
   end
 end
