@@ -69,6 +69,12 @@ module ActionModelContext
     # @!visibility public
     # @return [Hash] empty by default
     def mcp_transport_options = {}
+    # Gives the tool classes the request lists and may call: override this private method in the controller,
+    # calling `super`, to hide tools from a client, by role for instance.
+    #
+    # @!visibility public
+    # @return [Array<Class>] the concrete subclasses of `ApplicationTool` by default
+    def mcp_tools = Server.discover('ApplicationTool', 'tools')
 
     # Answers the SDK's 401 challenge. Call this private method when the app itself rejects a request.
     #
@@ -150,7 +156,7 @@ module ActionModelContext
       templates, resources = Server.discover('ApplicationResource', 'resources').partition(&:template?)
       server = MCP::Server.new(
         **mcp_server_options,
-        tools: Server.discover('ApplicationTool', 'tools').map { |tool| tool.to_mcp(context:) },
+        tools: mcp_tools.map { |tool| tool.to_mcp(context:) },
         resources: resources.map { |resource| resource.to_mcp(context:) },
         resource_templates: templates.map { |template| template.to_mcp(context:) },
         prompts: Server.discover('ApplicationPrompt', 'prompts').map { |prompt| prompt.to_mcp(context:) },

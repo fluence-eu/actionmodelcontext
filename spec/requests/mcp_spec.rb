@@ -121,6 +121,15 @@ RSpec.describe 'MCP endpoint', type: :request do
         expect(rpc('prompts/list')[:result][:prompts].pluck(:name)).to eq(['summarize'])
       end
 
+      it 'serves only the tools mcp_tools returns' do
+        controller = stub_const('ReaderMcpController', Class.new(McpController) do
+          private def mcp_tools = super.reject { |tool| tool <= Billing::RefundTool }
+        end)
+        answer = ->(method, params) { JSON.parse(mock_post(controller.action(:create), method, params).body, symbolize_names: true) }
+        expect(answer.call('tools/list', {})[:result][:tools].pluck(:name)).to contain_exactly('echo', 'who_am_i', 'failing')
+        expect(answer.call('tools/call', { name: 'billing_refund', arguments: {} })[:error]).to include(code: -32_602)
+      end
+
       it 'answers a JSON-RPC error result for a tool that is not implemented yet' do
         stub_const('DraftTool', Class.new(ApplicationTool) { def call = raise(ActionModelContext::Error, 'DraftTool is not implemented yet') })
         result = call_tool('draft')
