@@ -60,7 +60,16 @@ class WhoAmITool < ApplicationTool
 end
 ```
 
-Two exceptions of Active Record already answer an error result, named as strings so the gem does not depend on it: `ActiveRecord::RecordNotFound` with `action_model_context.errors.record_not_found` ("Not found." by default) and `ActiveRecord::RecordInvalid` with the record's `errors.full_messages.to_sentence`. A `rescue_from` of the app for the same class wins. Authorization stays with the app, whatever library it uses: rescue its refusal in `ApplicationTool`.
+Exceptions of Active Record and Active Model already answer an error result, named as strings so the gem does not depend on them:
+
+| Exception | Message |
+|---|---|
+| `ActiveRecord::RecordNotFound` | `action_model_context.errors.record_not_found` |
+| `ActiveRecord::RecordInvalid` | the record's `errors.full_messages.to_sentence` |
+| `ActiveRecord::RecordNotUnique` | `action_model_context.errors.record_not_unique` |
+| `ActiveRecord::RangeError`, `ActiveModel::RangeError` | `action_model_context.errors.out_of_range` |
+
+The gem ships these messages in English and French; a key in the app's `config/locales` wins over the gem's, and a `rescue_from` of the app for the same class wins over the gem's. Authorization stays with the app, whatever library it uses: rescue its refusal in `ApplicationTool`.
 
 A handler that returns normally has handled the exception, as in a Rails controller: its return value becomes the result, converted like the value of `call` (or of `read` in a resource). To produce an error result instead, raise `ActionModelContext::Error` from the handler, as above. When no handler matches the exception, its `cause` is tried next, as in Rails.
 
