@@ -126,12 +126,11 @@ RSpec.describe ActionModelContext::Tool, 'execution' do
     end
   end
 
-  context 'when call raises a record or authorization error' do
+  context 'when call raises a record error' do
     let(:invalid_record) { Struct.new(:errors).new(Struct.new(:full_messages).new(['Name is blank', 'Amount is negative'])) }
     let(:tool_class) do
       stub_const('ActiveRecord::RecordNotFound', Class.new(StandardError))
       stub_const('ActiveRecord::RecordInvalid', Class.new(StandardError) { attr_accessor :record })
-      stub_const('Pundit::NotAuthorizedError', Class.new(StandardError))
       stub_const('SaveTool', Class.new(described_class) do
         argument :error, :string
 
@@ -142,9 +141,9 @@ RSpec.describe ActionModelContext::Tool, 'execution' do
 
     def message_for(error) = call(error:)[:result].then { |result| [result[:isError], result[:content].sole[:text]] }
 
-    it 'answers a missing record, a refusal and the validation errors' do
-      expect(%w[ActiveRecord::RecordNotFound Pundit::NotAuthorizedError ActiveRecord::RecordInvalid].map { |error| message_for(error) }).to eq(
-        [[true, 'Not found.'], [true, 'Not allowed.'], [true, 'Name is blank and Amount is negative']],
+    it 'answers a missing record and the validation errors' do
+      expect(%w[ActiveRecord::RecordNotFound ActiveRecord::RecordInvalid].map { |error| message_for(error) }).to eq(
+        [[true, 'Not found.'], [true, 'Name is blank and Amount is negative']],
       )
     end
 

@@ -39,10 +39,9 @@ module ActionModelContext
     class_attribute :declared_annotations, instance_accessor: false, instance_predicate: false
     class_attribute :arguments, instance_accessor: false, instance_predicate: false, default: {}.freeze
 
-    # Named as strings, so that the gem depends on neither Active Record nor Pundit; a `rescue_from` of the app
+    # Named as strings, so that the gem does not depend on Active Record; a `rescue_from` of the app
     # for the same class wins.
     rescue_from('ActiveRecord::RecordNotFound') { raise Error, I18n.t('action_model_context.errors.record_not_found', default: 'Not found.') }
-    rescue_from('Pundit::NotAuthorizedError') { raise Error, I18n.t('action_model_context.errors.not_authorized', default: 'Not allowed.') }
     rescue_from('ActiveRecord::RecordInvalid') { |error| raise Error, error.record.errors.full_messages.to_sentence }
 
     class << self
