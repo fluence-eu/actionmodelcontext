@@ -36,6 +36,8 @@ end
 
 `argument(name, type, required: false, null: false, **keywords)` where `type` is one of `:string`, `:integer`, `:number`, `:boolean`, `:array`, `:object`. `null: true` also accepts `null` (`"type": ["string", "null"]`). The other keywords are those of JSON Schema 2020-12, the dialect MCP uses (`description:`, `enum:`, `items:`, `minimum:`…), their names camelized: `argument :ids, :array, items: { type: 'integer' }, max_items: 50` emits `maxItems`. A hash such as `items:` goes through as is, so write its keys in JSON (`maxLength`). A keyword outside it, a typo such as `max_itmes:` for instance, raises `ArgumentError` when the class loads. The SDK validates the arguments against the schema before `call`, so `minimum`, `maxItems` and the like are enforced; `format` is not. The tool name defaults to the underscored class name without the `Tool` suffix (`echo`); override it with `tool_name 'other'`. `title`, `description` and `annotations(**hints)` are class-level macros.
 
+For a tool that reaches only the app's own data, `read_only!` declares it reads and changes nothing, and `writes!(destructive: false)` that it changes something, `destructive: true` when it destroys or overwrites what was there. Both set `open_world_hint: false`; a tool that reaches the outside world declares its `annotations` itself.
+
 `arguments_from(properties, required: [])` declares one argument per entry of a JSON Schema `properties` hash, the names listed in `required` being required, so one set of fields can serve a create tool and an update tool:
 
 ```ruby
@@ -57,6 +59,8 @@ class WhoAmITool < ApplicationTool
   def call = { user: context.fetch(:user) }
 end
 ```
+
+Two exceptions of Active Record already answer an error result, named as strings so the gem does not depend on it: `ActiveRecord::RecordNotFound` with `action_model_context.errors.record_not_found` ("Not found." by default) and `ActiveRecord::RecordInvalid` with the record's `errors.full_messages.to_sentence`. A `rescue_from` of the app for the same class wins. Authorization stays with the app, whatever library it uses: rescue its refusal in `ApplicationTool`.
 
 A handler that returns normally has handled the exception, as in a Rails controller: its return value becomes the result, converted like the value of `call` (or of `read` in a resource). To produce an error result instead, raise `ActionModelContext::Error` from the handler, as above. When no handler matches the exception, its `cause` is tried next, as in Rails.
 

@@ -181,4 +181,18 @@ RSpec.describe ActionModelContext::Tool do
     child = Class.new(Class.new(described_class) { annotations read_only_hint: true })
     expect(child.annotations).to eq(read_only_hint: true)
   end
+
+  it 'declares a read-only tool of the app' do
+    expect(Class.new(described_class) { read_only! }.annotations)
+      .to eq(read_only_hint: true, destructive_hint: false, idempotent_hint: true, open_world_hint: false)
+  end
+
+  it 'declares a write of the app, destructive or not' do
+    expect([Class.new(described_class) { writes! }, Class.new(described_class) { writes!(destructive: true) }].map(&:annotations)).to eq(
+      [
+        { read_only_hint: false, destructive_hint: false, idempotent_hint: false, open_world_hint: false },
+        { read_only_hint: false, destructive_hint: true, idempotent_hint: false, open_world_hint: false }
+      ],
+    )
+  end
 end

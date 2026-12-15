@@ -126,6 +126,37 @@ RSpec.describe ActionModelContext::Tool, 'execution' do
     end
   end
 
+  context 'when call raises a record error' do
+    let(:invalid_record) { Struct.new(:errors).new(Struct.new(:full_messages).new(['Name is blank', 'Amount is negative'])) }
+    let(:tool_class) do
+      stub_const('ActiveRecord::RecordNotFound', Class.new(StandardError))
+      stub_const('ActiveRecord::RecordInvalid', Class.new(StandardError) { attr_accessor :record })
+      stub_const('SaveTool', Class.new(described_class) do
+        argument :error, :string
+
+        def call(error:) = raise(error.constantize.new.tap { |raised| raised.record = context[:record] if raised.respond_to?(:record=) })
+      end)
+    end
+    let(:context) { { record: invalid_record } }
+
+    def message_for(error) = call(error:)[:result].then { |result| [result[:isError], result[:content].sole[:text]] }
+
+    it 'answers a missing record and the validation errors' do
+      expect(%w[ActiveRecord::RecordNotFound ActiveRecord::RecordInvalid].map { |error| message_for(error) }).to eq(
+        [[true, 'Not found.'], [true, 'Name is blank and Amount is negative']],
+      )
+    end
+
+    it 'reads the messages from I18n' do
+      I18n.with_locale(:fr) { expect(message_for('ActiveRecord::RecordNotFound')).to eq([true, 'Introuvable.']) }
+    end
+
+    it "lets the app's own rescue_from win" do
+      tool = stub_const('LookupTool', Class.new(tool_class) { rescue_from('ActiveRecord::RecordNotFound') { 'Nothing yet' } })
+      expect(tool.new(context:).call_mcp(error: 'ActiveRecord::RecordNotFound').content.sole[:text]).to eq('Nothing yet')
+    end
+  end
+
   context 'when call raises another exception' do
     let(:tool_class) { FailingTool }
 

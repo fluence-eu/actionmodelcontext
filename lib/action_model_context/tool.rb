@@ -1,6 +1,7 @@
 require 'active_support/core_ext/class/attribute'
 require 'active_support/rescuable'
 require 'active_support/core_ext/string/inflections'
+require 'active_support/core_ext/array/conversions'
 require 'active_support/core_ext/enumerable'
 require 'active_support/core_ext/object/blank'
 
@@ -37,6 +38,11 @@ module ActionModelContext
 
     class_attribute :declared_annotations, instance_accessor: false, instance_predicate: false
     class_attribute :arguments, instance_accessor: false, instance_predicate: false, default: {}.freeze
+
+    # Named as strings, so that the gem does not depend on Active Record; a `rescue_from` of the app
+    # for the same class wins.
+    rescue_from('ActiveRecord::RecordNotFound') { raise Error, I18n.t('action_model_context.errors.record_not_found', default: 'Not found.') }
+    rescue_from('ActiveRecord::RecordInvalid') { |error| raise Error, error.record.errors.full_messages.to_sentence }
 
     class << self
       # Declares the name, or reads it.
@@ -110,6 +116,17 @@ module ActionModelContext
 
         self.declared_annotations = hints
       end
+
+      # Declares a tool that reads the app's own data and changes nothing.
+      #
+      # @return [void]
+      def read_only! = annotations(read_only_hint: true, destructive_hint: false, idempotent_hint: true, open_world_hint: false)
+
+      # Declares a tool that changes the app's own data.
+      #
+      # @param destructive [Boolean] whether the change destroys or overwrites what was there
+      # @return [void]
+      def writes!(destructive: false) = annotations(read_only_hint: false, destructive_hint: destructive, idempotent_hint: false, open_world_hint: false)
 
       # Builds the SDK tool for a request.
       #
