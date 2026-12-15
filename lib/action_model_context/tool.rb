@@ -41,8 +41,11 @@ module ActionModelContext
 
     # Named as strings, so that the gem does not depend on Active Record; a `rescue_from` of the app
     # for the same class wins.
-    rescue_from('ActiveRecord::RecordNotFound') { raise Error, I18n.t('action_model_context.errors.record_not_found', default: 'Not found.') }
+    rescue_from('ActiveRecord::RecordNotFound') { raise Error, I18n.t('action_model_context.errors.record_not_found') }
     rescue_from('ActiveRecord::RecordInvalid') { |error| raise Error, error.record.errors.full_messages.to_sentence }
+    rescue_from('ActiveRecord::RecordNotUnique') { raise Error, I18n.t('action_model_context.errors.record_not_unique') }
+    # Active Model raises before the query when an integer overflows its column, the database after it.
+    rescue_from('ActiveRecord::RangeError', 'ActiveModel::RangeError') { raise Error, I18n.t('action_model_context.errors.out_of_range') }
 
     class << self
       # Declares the name, or reads it.

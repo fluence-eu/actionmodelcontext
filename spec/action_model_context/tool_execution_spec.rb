@@ -131,6 +131,9 @@ RSpec.describe ActionModelContext::Tool, 'execution' do
     let(:tool_class) do
       stub_const('ActiveRecord::RecordNotFound', Class.new(StandardError))
       stub_const('ActiveRecord::RecordInvalid', Class.new(StandardError) { attr_accessor :record })
+      stub_const('ActiveRecord::RecordNotUnique', Class.new(StandardError))
+      stub_const('ActiveRecord::RangeError', Class.new(StandardError))
+      stub_const('ActiveModel::RangeError', Class.new(StandardError))
       stub_const('SaveTool', Class.new(described_class) do
         argument :error, :string
 
@@ -141,14 +144,26 @@ RSpec.describe ActionModelContext::Tool, 'execution' do
 
     def message_for(error) = call(error:)[:result].then { |result| [result[:isError], result[:content].sole[:text]] }
 
-    it 'answers a missing record and the validation errors' do
-      expect(%w[ActiveRecord::RecordNotFound ActiveRecord::RecordInvalid].map { |error| message_for(error) }).to eq(
-        [[true, 'Not found.'], [true, 'Name is blank and Amount is negative']],
+    it 'answers a missing, invalid, duplicate or out-of-range record' do
+      errors = %w[ActiveRecord::RecordNotFound ActiveRecord::RecordInvalid ActiveRecord::RecordNotUnique
+                  ActiveRecord::RangeError ActiveModel::RangeError]
+      expect(errors.map { |error| message_for(error) }).to eq(
+        [[true, 'Not found.'], [true, 'Name is blank and Amount is negative'],
+         [true, 'A record with these values already exists.'], [true, 'Numeric value out of range.'],
+         [true, 'Numeric value out of range.']],
       )
     end
 
-    it 'reads the messages from I18n' do
-      I18n.with_locale(:fr) { expect(message_for('ActiveRecord::RecordNotFound')).to eq([true, 'Introuvable.']) }
+    it 'ships the French messages' do
+      I18n.with_locale(:fr) do
+        expect(%w[ActiveRecord::RecordNotFound ActiveRecord::RecordNotUnique].map { |error| message_for(error) }).to eq(
+          [[true, 'Introuvable.'], [true, 'Un enregistrement avec ces valeurs existe déjà.']],
+        )
+      end
+    end
+
+    it "lets the app's translation win" do
+      I18n.with_locale(:fr) { expect(message_for('ActiveModel::RangeError')).to eq([true, 'Hors bornes.']) }
     end
 
     it "lets the app's own rescue_from win" do

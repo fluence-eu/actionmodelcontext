@@ -1,5 +1,6 @@
 module ActionModelContext
-  # Autoloads `app/mcp`, reports failures through {ErrorReporter} and sets up `config.action_model_context.oauth`.
+  # Autoloads `app/mcp`, loads the gem's translations, reports failures through {ErrorReporter} and sets up
+  # `config.action_model_context.oauth`.
   #
   # @api private
   class Railtie < Rails::Railtie
@@ -8,6 +9,13 @@ module ActionModelContext
 
     initializer 'action_model_context.autoload' do |app|
       Rails.autoloaders.main.collapse(*%w[tools resources prompts].map { |dir| app.root.join('app/mcp', dir).to_s })
+    end
+
+    # Loaded before the app's config/locales, so that the app's translation of a key wins.
+    initializer 'action_model_context.i18n' do |app|
+      locales = Rails::Paths::Root.new(__dir__)
+      locales.add('locales', glob: '*.yml')
+      app.config.i18n.railties_load_path << locales['locales']
     end
 
     initializer 'action_model_context.exception_reporter' do
