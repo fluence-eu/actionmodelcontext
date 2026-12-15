@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Added
+
+- `ActiveRecord::RecordNotUnique` raised by a tool answers an error result with `action_model_context.errors.record_not_unique`, and `ActiveRecord::RangeError` and `ActiveModel::RangeError` with `action_model_context.errors.out_of_range`
+- The gem ships its error messages in English and French, loaded before the app's `config/locales`, so that a key of the app wins
+
+### Changed
+
+- `action_model_context.errors.record_not_found` has no `default:` any more: the message comes from the gem's translations, "Not found." in English and "Introuvable." in French
+
 ## [2026.12.15.102053] - 2026-12-15
 
 ### Added
