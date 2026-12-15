@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Added
+
+- `mcp_tools`, a private hook of `ActionModelContext::Server` like `mcp_context`: the tool classes a request lists and may call, the concrete subclasses of `ApplicationTool` by default; a tool left out is unknown to the client
+- `read_only!` and `writes!(destructive: false)` on tools, which declare the annotations of a tool that reaches only the app's own data
+- `ActiveRecord::RecordNotFound` and `ActiveRecord::RecordInvalid` raised by a tool answer an error result: the first with `action_model_context.errors.record_not_found` ("Not found." by default), the second with the record's `errors.full_messages.to_sentence`; a `rescue_from` of the app for the same class wins
+
 ## [2026.11.02.161253] - 2026-11-02
 
 First release.
