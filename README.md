@@ -133,13 +133,19 @@ class McpController < ApplicationController
 end
 ```
 
-The gem imposes no authentication unless `config.action_model_context.oauth.token_verifier` is set (see [OAuth](#oauth)). Three hooks are available, all private and overridable:
+The gem imposes no authentication unless `config.action_model_context.oauth.token_verifier` is set (see [OAuth](#oauth)). Four hooks are available, all private and overridable:
 
 | Hook | Default | Purpose |
 | --- | --- | --- |
 | `mcp_context` | `{}` | The `context` given to every primitive |
 | `mcp_server_options` | `{ name: <app module name, underscored> }` | Keyword arguments for `MCP::Server.new` (for example `name:`, `version:`, `instructions:`) |
 | `mcp_transport_options` | `{}` | Keyword arguments for `MCP::Server::Transports::StreamableHTTPTransport.new` |
+| `mcp_tools` | the concrete subclasses of `ApplicationTool` | The tool classes the request lists and may call: a tool left out is unknown to the client |
+
+```ruby
+# The tools under Admin:: stay out of everyone else's list.
+def mcp_tools = current_user.admin? ? super : super.reject { |tool| tool.name.start_with?('Admin::') }
+```
 
 `stateless`, `enable_json_response` and `serve_subscriptions_listen` are pinned and cannot be overridden through `mcp_transport_options`: the transport is built per request, so a stateful transport would leak a session reaper thread on every call.
 
